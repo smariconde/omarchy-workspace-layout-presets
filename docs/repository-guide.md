@@ -19,6 +19,7 @@ python -m unittest discover -v                    # full suite (run from repo ro
 python -m unittest tests.test_capture -v          # one module
 python -m unittest tests.test_capture.CaptureTests.test_name -v   # one test
 python tools/check_release_payload.py             # installable-tree guard
+python tools/check_action_pins.py                 # workflow supply-chain guard
 ```
 
 Backend modules use relative imports (`from .infer_dwindle import ...`), so
@@ -183,7 +184,15 @@ expectations around it, live in [../CONTRIBUTING.md](../CONTRIBUTING.md).
 - Do not fill reserved modules with unverified Hyprland or Quickshell calls;
   build the contract, fixture, or spike that validates them first.
 
-## Installable-tree hygiene
+## Supply-chain hygiene
+
+Two things reach a user or a build machine without anyone reading them again:
+the tracked tree, which becomes the installed plugin, and whatever the CI
+workflow executes. Both have a guard, both run in the suite and in CI, and
+neither is a style preference — each one closes a blocker the Omarchy Plugin
+Marketplace review raised.
+
+### Installable tree
 
 Installing the plugin clones this repository into the Omarchy plugin directory,
 so every tracked file ships to end users. Files that configure a coding
@@ -199,3 +208,32 @@ is fine; it just never gets committed.
 
 Ordinary contributor documentation belongs in neutrally named files such as
 this guide, `CONTRIBUTING.md`, or anything under `docs/`.
+
+### Workflow actions
+
+`uses: actions/checkout@v4` names a label, not code. The upstream owner can
+move that tag at any time, so a workflow that was reviewed once can execute
+different JavaScript on the next push. Every `uses:` reference in
+`.github/workflows/` therefore names a full 40-character commit SHA, followed
+by a `# vX.Y.Z` comment recording which reviewed release that SHA is:
+
+```yaml
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+```
+
+`tools/check_action_pins.py` enforces both halves — the pin and the comment —
+and `tests/test_action_pins.py` runs it with the suite, so an unpinned
+reference fails before it can be pushed. Local actions (`./…`) are reviewed
+with this repository and need no pin; container references need a `sha256:`
+digest.
+
+To update a pin on purpose, resolve the release you want and replace both the
+SHA and the comment together:
+
+```sh
+gh api repos/actions/checkout/tags --jq '.[] | "\(.name) \(.commit.sha)"' | head
+```
+
+The job also declares `permissions: contents: read` and checks out with
+`persist-credentials: false`, so no workflow step inherits a writable token or
+finds a credential left behind in the worktree.

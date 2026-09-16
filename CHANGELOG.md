@@ -11,6 +11,20 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 - Nothing yet.
 
+## [0.2.1] - 2026-09-15
+
+### Security
+
+- Continuous integration no longer calls third-party actions through mutable
+  major-version tags. `actions/checkout` and `actions/setup-python` are pinned
+  to full 40-character commit SHAs, so a tag moved upstream after review cannot
+  substitute different executable workflow code on the next push.
+- `tools/check_action_pins.py` fails the test suite and CI if any workflow
+  reference stops naming an immutable commit, or loses the trailing comment
+  that records which reviewed release the pin corresponds to.
+- The checkout step runs with `persist-credentials: false`, so no credential is
+  left in the worktree for later steps to read.
+
 ## [0.2.0] - 2026-09-10
 
 ### Added
@@ -71,7 +85,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Restore revalidates the profile, workspace, Hyprland version, layout, and Lua
   bridge evidence immediately before replay.
 
-[Unreleased]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/smariconde/omarchy-workspace-layout-presets/releases/tag/v0.1.0
 

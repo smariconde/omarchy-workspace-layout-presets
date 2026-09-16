@@ -50,6 +50,24 @@ common names, so a local, untracked assistant configuration is fine. Put
 contributor documentation in a neutrally named file instead: this document,
 `docs/repository-guide.md`, or anything else under `docs/`.
 
+## What the build may execute
+
+The same reasoning applies to continuous integration. A workflow step written
+as `uses: actions/checkout@v4` names a tag the upstream owner can move, so code
+nobody reviewed can run against this repository on the next push. Every
+`uses:` reference must name a full 40-character commit SHA and carry a trailing
+comment naming the release it pins:
+
+```yaml
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+```
+
+`tools/check_action_pins.py` enforces this and runs in the suite and in CI.
+Update a pin deliberately — resolve the new release to its commit, change the
+SHA and the comment together, and say in the pull request which release you
+moved to. Adding a new action to the workflow is a change worth an issue
+first: each one is third-party code with access to the build.
+
 ## Development workflow
 
 Create a branch, keep the change focused, and add or update tests alongside the
@@ -58,6 +76,14 @@ implementation. Then run:
 ```sh
 python -m unittest discover -v
 omarchy plugin validate .
+```
+
+The suite already runs both supply-chain guards; run them alone when you are
+only touching packaging or CI:
+
+```sh
+python tools/check_release_payload.py
+python tools/check_action_pins.py
 ```
 
 For QML or manifest changes, also run this when `qmllint` is available:

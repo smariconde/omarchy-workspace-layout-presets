@@ -1,6 +1,6 @@
 # Hoja de ruta de desarrollo
 
-**Estado:** candidato `v0.1.0` preparado · próxima sesión: tag y envío al marketplace
+**Estado:** `v0.2.1` preparado · próxima sesión: publicar el tag y pedir validación del nuevo HEAD
 **Objetivo:** una primera beta de perfiles de layout para un workspace
 `dwindle` en Omarchy 4.x.
 
@@ -257,7 +257,12 @@ Omarchy 4.0.2 con Quickshell 0.3.1.
   añadir `tools/check_release_payload.py` como guarda recursiva en la suite y
   en CI. Bloqueo de seguridad señalado por la revisión del marketplace sobre
   el commit `c59ce43`.
-- [ ] Publicar `v0.2.0` y pedir validación y línea base de seguridad para el
+- [x] Fijar las acciones de terceros del workflow a SHA de commit completos en
+  lugar de tags móviles (`actions/checkout@v4`, `actions/setup-python@v5`),
+  restringir el token del job y añadir `tools/check_action_pins.py` como guarda
+  en la suite y en CI. Segundo bloqueo de seguridad señalado por la revisión
+  del marketplace sobre el commit `54f097b`.
+- [ ] Publicar `v0.2.1` y pedir validación y línea base de seguridad para el
   nuevo HEAD exacto de la rama por defecto.
 
 **Cierre:** el tag publicado coincide con `manifest.json`, la release contiene
@@ -281,13 +286,15 @@ y un perfil `fallback` se presenta como aproximado.
 
 ## Secuencia posterior
 
-1. Crear el tag `v0.2.0` y la GitHub Release siguiendo `docs/releasing.md`.
+1. Crear el tag `v0.2.1` y la GitHub Release siguiendo `docs/releasing.md`.
 2. Pedir al marketplace validación y línea base de seguridad para el nuevo
-   commit exacto de `main`.
+   commit exacto de `main`, indicando el SHA de forma explícita.
 
 ## Cierre de cada sesión
 
-1. Ejecutar las pruebas afectadas y `python -m unittest discover -v`.
+1. Ejecutar las pruebas afectadas y `python -m unittest discover -v`. La suite
+   incluye las dos guardas de cadena de suministro: `check_release_payload.py`
+   sobre el árbol versionado y `check_action_pins.py` sobre los workflows.
 2. Actualizar la tabla de estado y la siguiente sesión si el hito avanzó.
 3. Actualizar `spec.md` sólo si cambió un requisito; actualizar
    `architecture.md` sólo si cambió una decisión o límite de componentes.

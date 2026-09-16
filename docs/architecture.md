@@ -29,7 +29,10 @@
 │   ├── test_profile_store.py
 │   ├── test_plan_store.py
 │   └── test_restore_plan.py
-└── .github/workflows/tests.yml
+├── tools/
+│   ├── check_release_payload.py  # Tracked tree carries no assistant instructions
+│   └── check_action_pins.py      # Workflow actions pinned to commit SHAs
+└── .github/workflows/tests.yml   # SHA-pinned actions, read-only token
 ```
 
 ## Boundaries

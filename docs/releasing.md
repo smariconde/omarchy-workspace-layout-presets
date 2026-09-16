@@ -36,6 +36,12 @@ group of changes when publishing a release.
    If `qmllint` is unavailable, record that fact in the release notes and do
    not claim it passed.
 
+   The suite includes the two supply-chain guards a marketplace review checks:
+   `tools/check_release_payload.py` over the tracked tree and
+   `tools/check_action_pins.py` over `.github/workflows/`. A release candidate
+   whose suite passes has neither an assistant instruction file in the payload
+   nor an action referenced by a movable tag.
+
 4. Set the new SemVer value in `manifest.json`.
 5. Move the relevant entries from `Unreleased` to a dated version in
    `CHANGELOG.md` and update its comparison links.
@@ -53,6 +59,11 @@ group of changes when publishing a release.
 9. For the first release, submit the repository to the Omarchy Plugin
    Marketplace. For later versions, use the marketplace verification form to
    publish the exact newer commit.
+
+A marketplace review pins one commit, not a branch name. When a review raises a
+blocker, fix it, cut a release that contains the fix, and give the review the
+new default-branch HEAD SHA explicitly — see
+[marketplace-submission.md](marketplace-submission.md).
 
 The tag, GitHub Release, `manifest.json`, and changelog heading must all use the
 same version.

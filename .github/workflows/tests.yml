@@ -17,10 +17,18 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Third-party actions are pinned to full commit SHAs, never to mutable
+      # tags: a tag can be moved to different code after review. The trailing
+      # comment records the reviewed release for each pin; tools/check_action_pins.py
+      # fails the build if an unpinned reference ever appears.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Verify third-party actions are pinned to commit SHAs
+        run: python tools/check_action_pins.py
       - name: Verify no assistant instruction files ship in the plugin payload
         run: python tools/check_release_payload.py
       - run: python -m unittest discover -v

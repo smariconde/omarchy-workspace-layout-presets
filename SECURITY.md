@@ -28,3 +28,15 @@ Omarchy plugins do. It does not require `sudo`, install hooks, network access,
 or background services. Restore launches only locally installed `.desktop`
 entries and refuses unsafe or unverified inputs.
 
+## Supply chain
+
+Installing the plugin clones this repository, so the tracked tree is the
+installed tree. It carries no coding-assistant instruction files, no install
+hooks, and no runtime dependency beyond the Python standard library, and
+`tools/check_release_payload.py` fails the build if that changes.
+
+The release workflow pins every third-party GitHub Action to a full
+40-character commit SHA rather than a movable tag, runs with read-only
+`contents` permission, and checks out without persisting credentials.
+`tools/check_action_pins.py` fails the build if an unpinned reference appears.
+
