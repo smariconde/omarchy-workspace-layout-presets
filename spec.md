@@ -1,13 +1,13 @@
-# Omarchy Workspace Layout Presets — Product & Technical Spec
+# Omarchy Workspace Layouts — Product & Technical Spec
 
-**Status:** Release candidate 0.1.0
+**Status:** Beta
 **Target:** Omarchy 4.x / Hyprland 0.56+ / default `dwindle` layout  
-**Plugin id:** `io.github.smariconde.workspace-layout-presets`
+**Plugin id:** `io.github.smariconde.workspace-layouts`
 **Scope decision:** one saved profile represents **one workspace only**.
 
 ## 1. Product statement
 
-Workspace Layout Presets is a real Omarchy/Quickshell bar plugin that lets a
+Workspace Layouts is a real Omarchy/Quickshell bar plugin that lets a
 user save a named arrangement for the current workspace and later restore it
 into an empty workspace. A profile describes applications, tiled split shape
 and proportions, plus floating-window geometry. It deliberately does **not**

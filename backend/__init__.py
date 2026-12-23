@@ -1,1 +1,1 @@
-"""Standard-library backend for Workspace Layout Presets."""
+"""Standard-library backend for Workspace Layouts."""

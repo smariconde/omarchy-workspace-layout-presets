@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+### Changed
+
+- Workspace Layouts now uses `io.github.smariconde.workspace-layouts` because
+  the Marketplace retired the old ID. Disable the old widget and install the
+  new one as described in the README. Saved layouts remain in place.
+- Opening the panel and selecting a preset no longer flashes a loading message.
+  You can type a name while the list refreshes. Errors are still shown.
+
 ## [0.3.0] - 2026-12-23
 
 ### Changed
@@ -89,7 +99,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Restore revalidates the profile, workspace, Hyprland version, layout, and Lua
   bridge evidence immediately before replay.
 
-[Unreleased]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.1.0...v0.2.0

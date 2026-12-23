@@ -3,10 +3,10 @@
 ## Supported versions
 
 Security fixes are provided for the latest published release. Users should
-update with:
+follow the [migration instructions](README.md#upgrading-from-workspace-layout-presets-030-and-earlier) for versions through 0.3.0. For 0.4.0 and later, update with:
 
 ```sh
-omarchy plugin update io.github.smariconde.workspace-layout-presets
+omarchy plugin update io.github.smariconde.workspace-layouts
 ```
 
 ## Reporting a vulnerability

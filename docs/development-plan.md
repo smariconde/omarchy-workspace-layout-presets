@@ -245,7 +245,7 @@ Omarchy 4.0.2 con Quickshell 0.3.1.
 
 - [x] Ejecutar la suite completa y validar el manifest en Omarchy.
 - [x] Confirmar el flujo end-to-end en una sesión real.
-- [x] Fijar el ID público `io.github.smariconde.workspace-layout-presets`.
+- [x] Fijar el ID público `io.github.smariconde.workspace-layouts`.
 - [x] Documentar instalación, uso, desinstalación, dependencias y límites.
 - [x] Añadir SemVer, changelog, política de releases y versión visible en UI.
 - [x] Añadir guía de contribución, reporte privado de seguridad y templates.

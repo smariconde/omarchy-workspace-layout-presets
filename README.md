@@ -1,6 +1,6 @@
-# Workspace Layout Presets
+# Workspace Layouts
 
-![Workspace Layout Presets preview](preview.png)
+![Workspace Layouts preview](preview.png)
 
 A small Omarchy bar widget that saves the arrangement of the current workspace
 and restores it later into an empty workspace.
@@ -18,7 +18,7 @@ closed, moved, or rearranged.
 - Refuses to restore unless the active workspace is empty and compatible.
 - Reports partial results without attempting a destructive rollback.
 
-Workspace Layout Presets does **not** save browser tabs, URLs, documents,
+Workspace Layouts does **not** save browser tabs, URLs, documents,
 terminal history, process command lines, credentials, or whole-desktop
 sessions. It has no autostart or automatic restore behavior.
 
@@ -45,12 +45,23 @@ The plugin appears in the right side of the bar by default. If needed, enable
 or move it explicitly:
 
 ```sh
-omarchy plugin enable io.github.smariconde.workspace-layout-presets right
-omarchy bar move io.github.smariconde.workspace-layout-presets --section right
+omarchy plugin enable io.github.smariconde.workspace-layouts right
+omarchy bar move io.github.smariconde.workspace-layouts --section right
 ```
 
 Third-party Omarchy plugins run with your user permissions. Review the source
 before enabling any plugin.
+
+### Upgrading from Workspace Layout Presets (0.3.0 and earlier)
+
+The Marketplace retired the previous plugin ID. Disable the old widget before
+installing the new one using the command above. Both versions read the same
+preset directory. No export or conversion is needed.
+
+```sh
+omarchy plugin disable io.github.smariconde.workspace-layout-presets
+omarchy plugin add https://github.com/smariconde/omarchy-workspace-layout-presets.git --enable
+```
 
 ## Use
 
@@ -83,7 +94,7 @@ silently destroy user data.
 ## Remove
 
 ```sh
-omarchy plugin remove io.github.smariconde.workspace-layout-presets
+omarchy plugin remove io.github.smariconde.workspace-layouts
 ```
 
 To remove the saved presets as well, inspect the directory first and then

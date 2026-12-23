@@ -8,7 +8,7 @@ lives in the documents named below.
 ## What this is
 
 An Omarchy 4.x / Quickshell bar widget (plugin id
-`io.github.smariconde.workspace-layout-presets`) that saves the arrangement of
+`io.github.smariconde.workspace-layouts`) that saves the arrangement of
 **one** Hyprland `dwindle` workspace as a named profile and restores it only
 into an empty active workspace. It is not a session manager.
 

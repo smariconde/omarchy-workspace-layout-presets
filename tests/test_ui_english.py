@@ -166,6 +166,16 @@ class UserInterfaceLanguageTests(unittest.TestCase):
         self.assertLess(delete_success, refresh)
         self.assertIn("root.clearSelection()", source[delete_success:refresh])
 
+    def test_background_reads_are_quiet_and_keep_the_name_field_available(self) -> None:
+        panel = (Path(__file__).resolve().parent.parent / "Panel.qml").read_text(encoding="utf-8")
+        refresh = panel.split("function refresh(", 1)[1].split("function clearSelection", 1)[0]
+        self.assertNotIn("Loading preset", panel)
+        self.assertNotIn("Please wait", refresh)
+        self.assertIn('if (!preserveFeedback) setStatus("neutral", "")', refresh)
+        self.assertIn('client.pendingOperation === "profile-list"', panel)
+        self.assertIn("if (saveButton.enabled) saveButton.clicked()", panel)
+        self.assertIn("Couldn't load presets.", panel)
+
     def test_each_panel_instance_refreshes_and_reconciles_when_opened(self) -> None:
         source = (Path(__file__).resolve().parent.parent / "Panel.qml").read_text(encoding="utf-8")
         self.assertIn("onOpenedChanged: if (opened) refresh(false)", source)

@@ -7,8 +7,8 @@ import "qml" as Plugin
 
 Ui.Panel {
     id: root
-    moduleName: "io.github.smariconde.workspace-layout-presets"
-    ipcTarget: "io.github.smariconde.workspace-layout-presets"
+    moduleName: "io.github.smariconde.workspace-layouts"
+    ipcTarget: "io.github.smariconde.workspace-layouts"
     manageIpc: false
 
     property var anchorItem: null
@@ -26,7 +26,6 @@ Ui.Panel {
     property bool confirmDelete: false
     property string statusText: ""
     property string statusKind: "neutral"
-    property bool preserveFeedbackOnList: false
     property string pluginVersion: ""
 
     readonly property int panelWidth: Style.space(380)
@@ -79,13 +78,9 @@ Ui.Panel {
         }
     }
     function refresh(preserveFeedback) {
-        if (!client.listProfiles()) {
-            if (!preserveFeedback) setStatus("neutral", "Please wait.")
-            return false
-        }
-        preserveFeedbackOnList = preserveFeedback === true
-        if (!preserveFeedbackOnList) setStatus("progress", "Loading presets…")
-        return true
+        if (client.running) return
+        if (!preserveFeedback) setStatus("neutral", "")
+        if (!client.listProfiles()) setStatus("error", "Couldn't load presets.")
     }
     function clearSelection() {
         selectedProfile = ""; selectedProfileData = null; selectedProfileDetails = []
@@ -99,7 +94,8 @@ Ui.Panel {
         if (client.running) return
         selectedProfile = profileId; selectedProfileData = null; selectedProfileDetails = []
         selectedProfileLayout = null; planData = null; confirmDelete = false
-        runAction(function() { return client.showProfile(profileId) }, "Loading preset…")
+        setStatus("neutral", "")
+        if (!client.showProfile(profileId)) setStatus("error", "Couldn't load preset.")
     }
     function cancelCaptureReview() {
         captureReview = null; captureAssignments = ({}); captureSelectionRevision++
@@ -141,9 +137,7 @@ Ui.Panel {
                     root.profiles = listed
                     if (root.selectedProfile !== "" && listed.indexOf(root.selectedProfile) < 0)
                         root.clearSelection()
-                    if (!root.preserveFeedbackOnList) root.setStatus("neutral", "")
                 } else root.setStatus("error", root.messageFrom(response, "Couldn't load presets."))
-                root.preserveFeedbackOnList = false
                 return
             }
             if (response && response.status === "ok") {
@@ -257,8 +251,10 @@ Ui.Panel {
                             Ui.TextField { id: captureName
                                 width: parent.width - saveButton.width - parent.spacing
                                 height: Style.spacing.controlHeight; placeholderText: "Name this layout"
-                                selectByMouse: true; enabled: root.captureReview === null && !client.running
-                                onAccepted: saveButton.clicked() }
+                                selectByMouse: true
+                                enabled: root.captureReview === null
+                                    && (!client.running || client.pendingOperation === "profile-list")
+                                onAccepted: if (saveButton.enabled) saveButton.clicked() }
                             Ui.Button { id: saveButton; width: Style.space(112)
                                 height: Style.spacing.controlHeight; text: "Save"; focusable: true
                                 enabled: root.captureReview === null && !client.running

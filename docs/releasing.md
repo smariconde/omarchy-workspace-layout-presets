@@ -50,7 +50,7 @@ group of changes when publishing a release.
 7. Commit the release and create a matching annotated tag:
 
    ```sh
-   git tag -a v0.1.0 -m "Workspace Layout Presets 0.1.0"
+   git tag -a v0.1.0 -m "Workspace Layouts 0.1.0"
    git push origin main
    git push origin v0.1.0
    ```

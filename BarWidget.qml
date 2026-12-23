@@ -6,7 +6,7 @@ import qs.Ui
 // positioned and focused like every other Omarchy shell popup.
 BarWidget {
     id: root
-    moduleName: "io.github.smariconde.workspace-layout-presets"
+    moduleName: "io.github.smariconde.workspace-layouts"
 
     readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
     // Keep the host bar's open-panel mark aligned with the glyph's optically

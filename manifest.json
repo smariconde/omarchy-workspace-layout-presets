@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.smariconde.workspace-layout-presets",
-  "name": "Workspace Layout Presets",
-  "version": "0.3.0",
+  "id": "io.github.smariconde.workspace-layouts",
+  "name": "Workspace Layouts",
+  "version": "0.4.0",
   "author": "Santiago",
   "license": "MIT",
-  "description": "Save and safely restore one empty Omarchy workspace layout at a time.",
+  "description": "Save a window layout and restore it in an empty workspace.",
   "kinds": ["bar-widget"],
   "entryPoints": {
     "barWidget": "BarWidget.qml"

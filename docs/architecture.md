@@ -1,5 +1,10 @@
 # Plugin structure
 
+Desde 0.4.0, el manifiesto, el widget y el panel usan el ID
+`io.github.smariconde.workspace-layouts`. El Marketplace retiró el anterior.
+El ID identifica el widget en Omarchy. Los perfiles V1 conservan su ruta
+`omarchy-workspace-layout-presets/profiles` en XDG y no requieren migración.
+
 ```text
 .
 ├── manifest.json             # Omarchy bar-widget contract

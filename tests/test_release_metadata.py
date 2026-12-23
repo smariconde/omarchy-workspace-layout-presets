@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_PLUGIN_ID = "io.github.smariconde.workspace-layout-presets"
+EXPECTED_PLUGIN_ID = "io.github.smariconde.workspace-layouts"
 
 
 class ReleaseMetadataTests(unittest.TestCase):
