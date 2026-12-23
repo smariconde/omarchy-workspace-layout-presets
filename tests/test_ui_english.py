@@ -19,6 +19,23 @@ class UserInterfaceLanguageTests(unittest.TestCase):
             with self.subTest(forbidden=forbidden):
                 self.assertNotIn(forbidden, source)
 
+    def test_popup_colors_use_the_omarchy_singleton_explicitly(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        for name in ("Panel.qml", "qml/LayoutMap.qml", "qml/RestorePreview.qml"):
+            with self.subTest(name=name):
+                source = (root / name).read_text(encoding="utf-8")
+                self.assertIn("import qs.Commons as Commons", source)
+                self.assertNotRegex(source, r"(?<!Commons\.)\bColor\.")
+
+    def test_preset_actions_yield_to_review_and_confirmation(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        panel = (root / "Panel.qml").read_text(encoding="utf-8")
+        preview = (root / "qml/RestorePreview.qml").read_text(encoding="utf-8")
+        self.assertIn("visible: !root.captureReview && root.profiles.length > 0", panel)
+        self.assertIn("visible: root.selectedProfileData !== null && !root.confirmDelete && !root.planData", panel)
+        self.assertIn("onCancelled: root.planData = null", panel)
+        self.assertIn("onClicked: root.cancelled()", preview)
+
     def test_main_panel_exposes_only_the_three_primary_actions(self) -> None:
         source = (Path(__file__).resolve().parent.parent / "Panel.qml").read_text(encoding="utf-8")
         self.assertIn('text: "Save"', source)

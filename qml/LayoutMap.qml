@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // A wordless sketch of a saved workspace: one cell per window, drawn at the
 // proportions the profile recorded. It carries no labels on purpose — the
@@ -48,9 +49,9 @@ Item {
         width: root.width
         height: Math.round(root.width * root.aspectRatio)
         radius: Style.cornerRadius
-        color: Util.alpha(Color.popups.text, 0.06)
+        color: Util.alpha(Commons.Color.popups.text, 0.06)
         border.width: Style.normalBorderWidth
-        border.color: Util.alpha(Color.popups.text, 0.18)
+        border.color: Util.alpha(Commons.Color.popups.text, 0.18)
 
         readonly property int pad: root.gap
         readonly property real innerWidth: Math.max(0, width - pad * 2)
@@ -60,11 +61,11 @@ Item {
             model: root.tiledWindows
             Cell {
                 color: root.approximate
-                    ? Util.alpha(Color.popups.text, 0.14)
-                    : Util.alpha(Color.accent, 0.20)
+                    ? Util.alpha(Commons.Color.popups.text, 0.14)
+                    : Util.alpha(Commons.Color.accent, 0.20)
                 border.color: root.approximate
-                    ? Util.alpha(Color.popups.text, 0.28)
-                    : Util.alpha(Color.accent, 0.55)
+                    ? Util.alpha(Commons.Color.popups.text, 0.28)
+                    : Util.alpha(Commons.Color.accent, 0.55)
             }
         }
 
@@ -72,8 +73,8 @@ Item {
         Repeater {
             model: root.floatingWindows
             Cell {
-                color: Util.alpha(Color.accent, 0.40)
-                border.color: Util.alpha(Color.accent, 0.75)
+                color: Util.alpha(Commons.Color.accent, 0.40)
+                border.color: Util.alpha(Commons.Color.accent, 0.75)
             }
         }
     }
@@ -88,7 +89,7 @@ Item {
         // placeholder. Say so rather than let evenly sized cells imply a shape.
         text: "Approximate layout."
         textFormat: Text.PlainText
-        color: Util.alpha(Color.popups.text, 0.58)
+        color: Util.alpha(Commons.Color.popups.text, 0.58)
         font.family: Style.font.family
         font.pixelSize: Style.font.caption
         horizontalAlignment: Text.AlignHCenter

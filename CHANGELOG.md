@@ -7,9 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
-### Added
+## [0.3.0] - 2026-12-23
 
-- Nothing yet.
+### Changed
+
+- Use the Omarchy Agents panel header and theme colors on Omarchy 4.6.1.
+- Show restore and delete actions after selection and let users cancel the
+  restore preview without closing the panel.
 
 ## [0.2.1] - 2026-09-15
 
@@ -85,7 +89,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Restore revalidates the profile, workspace, Hyprland version, layout, and Lua
   bridge evidence immediately before replay.
 
-[Unreleased]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/smariconde/omarchy-workspace-layout-presets/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/smariconde/omarchy-workspace-layout-presets/releases/tag/v0.1.0

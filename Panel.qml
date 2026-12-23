@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui as Ui
 import "qml" as Plugin
 
@@ -29,19 +30,18 @@ Ui.Panel {
     property string pluginVersion: ""
 
     readonly property int panelWidth: Style.space(380)
-    readonly property color secondaryText: Util.alpha(Color.popups.text, 0.72)
-    readonly property color mutedText: Util.alpha(Color.popups.text, 0.58)
+    readonly property color secondaryText: Util.alpha(Commons.Color.popups.text, 0.72)
+    readonly property color mutedText: Util.alpha(Commons.Color.popups.text, 0.58)
     readonly property int profileRowHeight: Style.spacing.popupRowHeight
     readonly property int visibleProfileRows: Math.min(5, profiles.length)
-    readonly property int profileRowsHeight: visibleProfileRows > 0
-        ? visibleProfileRows * profileRowHeight + (visibleProfileRows - 1) * Style.spacing.xxs
-        : Style.space(40)
+    readonly property int profileRowsHeight: visibleProfileRows * profileRowHeight
+        + Math.max(0, visibleProfileRows - 1) * Style.spacing.xxs
     readonly property int detailRowHeight: Math.ceil(detailMetrics.height + Style.spacing.md)
     readonly property int visibleDetailRows: Math.min(5, selectedProfileDetails.length)
     readonly property int detailsListHeight: visibleDetailRows > 0
         ? visibleDetailRows * detailRowHeight + (visibleDetailRows - 1) * Style.spacing.xxs : 0
-    readonly property color statusColor: statusKind === "error" ? Color.urgent
-        : statusKind === "progress" || statusKind === "success" ? Color.accent : secondaryText
+    readonly property color statusColor: statusKind === "error" ? Commons.Color.urgent
+        : statusKind === "progress" || statusKind === "success" ? Commons.Color.accent : secondaryText
     implicitWidth: panelWidth
     implicitHeight: popup.contentHeight
 
@@ -197,6 +197,7 @@ Ui.Panel {
             } else {
                 root.setStatus("error", root.messageFrom(response, "Couldn't complete that action."))
                 root.confirmDelete = false
+                if (operation === "restore") root.planData = null
             }
         }
     }
@@ -227,37 +228,48 @@ Ui.Panel {
 
                 Column {
                     id: contentColumn
-                    width: parent.width; spacing: Style.spacing.huge
+                    width: parent.width; spacing: Style.space(16)
 
-                    Column {
-                        width: parent.width; spacing: Style.spacing.xxs
-                        Text { width: parent.width; text: "Workspace presets"; textFormat: Text.PlainText
-                            color: Color.popups.text; font.family: Style.font.family
-                            font.pixelSize: Style.font.heading; font.weight: Font.Medium }
-                        Text { width: parent.width; text: "Save or restore this workspace."
-                            textFormat: Text.PlainText; color: root.mutedText
-                            font.family: Style.font.family; font.pixelSize: Style.font.bodySmall }
+                    Ui.PanelHero {
+                        title: "Workspace layouts"
+                        foreground: Commons.Color.popups.text
+                        detail: root.pluginVersion ? "v" + root.pluginVersion : ""
+                        meta: root.captureReview ? "Choose apps for this preset"
+                            : root.profiles.length ? "Restore into an empty workspace"
+                            : "Save your current window layout"
+                        iconComponent: Component {
+                            Text {
+                                text: "\udb81\udd6e"
+                                textFormat: Text.PlainText
+                                color: Commons.Color.accent
+                                font.family: Style.font.family
+                                font.pixelSize: Style.font.display
+                            }
+                        }
                     }
+
+                    Ui.PanelSeparator { foreground: Commons.Color.popups.text }
 
                     Column {
                         width: parent.width; spacing: Style.spacing.lg
-                        Ui.PanelSectionHeader { text: "SAVE" }
                         Row {
                             width: parent.width; spacing: Style.spacing.controlGap
                             Ui.TextField { id: captureName
                                 width: parent.width - saveButton.width - parent.spacing
-                                height: Style.spacing.controlHeight; placeholderText: "Preset name"
+                                height: Style.spacing.controlHeight; placeholderText: "Name this layout"
                                 selectByMouse: true; enabled: root.captureReview === null && !client.running
                                 onAccepted: saveButton.clicked() }
                             Ui.Button { id: saveButton; width: Style.space(112)
                                 height: Style.spacing.controlHeight; text: "Save"; focusable: true
                                 enabled: root.captureReview === null && !client.running
-                                foreground: Color.accent; bordered: true
+                                foreground: Commons.Color.accent; bordered: true
                                 onClicked: {
                                     if (!captureName.text.trim()) {
                                         root.setStatus("error", "Enter a preset name.")
                                         captureName.forceActiveFocus(); return
                                     }
+                                    root.planData = null
+                                    root.confirmDelete = false
                                     root.runAction(function() { return client.capture(captureName.text.trim()) },
                                                    "Saving preset…")
                                 } }
@@ -268,15 +280,15 @@ Ui.Panel {
                             padding: Style.spacing.xl
                             implicitHeight: reviewColumn.implicitHeight + contentTopInset + contentBottomInset
                             height: visible ? implicitHeight : 0
-                            color: Util.alpha(Color.accent, 0.08)
-                            borderSpec: Border.flat(Util.alpha(Color.accent, 0.58), Style.normalBorderWidth)
+                            color: Util.alpha(Commons.Color.accent, 0.08)
+                            borderSpec: Border.flat(Util.alpha(Commons.Color.accent, 0.58), Style.normalBorderWidth)
                             radius: Style.cornerRadius
                             Column { id: reviewColumn; width: parent.width - captureSurface.contentLeftInset - captureSurface.contentRightInset
                                 x: captureSurface.contentLeftInset; y: captureSurface.contentTopInset
                                 spacing: Style.spacing.lg
                                 Column { width: parent.width; spacing: Style.spacing.xs
                                     Text { width: parent.width; text: "Choose an app"; textFormat: Text.PlainText
-                                        color: Color.popups.text; font.family: Style.font.family
+                                        color: Commons.Color.popups.text; font.family: Style.font.family
                                         font.pixelSize: Style.font.body; font.weight: Font.Medium }
                                     Text { width: parent.width; text: "Choose what should open for each browser window."
                                         textFormat: Text.PlainText; color: root.secondaryText; wrapMode: Text.WordWrap
@@ -308,7 +320,7 @@ Ui.Panel {
                                     Ui.Button { width: (parent.width - parent.spacing) / 2
                                         height: Style.spacing.controlHeight; text: "Save preset"; focusable: true
                                         enabled: root.allCaptureChoicesMade() && !client.running
-                                        bordered: true; foreground: Color.accent
+                                        bordered: true; foreground: Commons.Color.accent
                                         onClicked: root.commitCaptureReview() }
                                 }
                             }
@@ -317,41 +329,47 @@ Ui.Panel {
 
                     Column {
                         width: parent.width; spacing: Style.spacing.lg
-                        Ui.PanelSectionHeader { text: "SAVED PRESETS" }
+                        visible: !root.captureReview && root.profiles.length > 0
+                        Ui.PanelSectionHeader { text: "SAVED LAYOUTS" }
                         Ui.BorderSurface { id: profileSurface; width: parent.width; padding: Style.spacing.md
                             implicitHeight: root.profileRowsHeight + contentTopInset + contentBottomInset
-                            height: implicitHeight; color: Util.alpha(Color.popups.text, 0.035)
-                            borderSpec: Border.flat(Util.alpha(Color.popups.text, 0.22), Style.normalBorderWidth)
+                            height: implicitHeight; color: "transparent"
+                            borderSpec: Border.flat("transparent", 0)
                             radius: Style.cornerRadius
                             ListView { id: profileView; anchors.fill: parent
                                 anchors.margins: profileSurface.contentLeftInset; clip: true
                                 spacing: Style.spacing.xxs; model: root.profiles
                                 boundsBehavior: Flickable.StopAtBounds
                                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                                delegate: Ui.Button { required property string modelData
+                                delegate: Ui.Button { id: profileButton; required property string modelData
                                     width: profileView.width; height: root.profileRowHeight
                                     text: ""; tooltipText: modelData; focusable: true; enabled: !client.running
                                     selected: modelData === root.selectedProfile; active: selected; hasCursor: selected
-                                    foreground: Color.popups.text; accent: Color.accent
+                                    foreground: Commons.Color.popups.text; accent: Commons.Color.accent
                                     onClicked: root.choose(modelData)
+                                    Text {
+                                        visible: profileButton.selected
+                                        anchors.right: parent.right; anchors.rightMargin: Style.spacing.controlPaddingX
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "✓"; textFormat: Text.PlainText
+                                        color: Commons.Color.accent
+                                        font.family: Style.font.family; font.pixelSize: Style.font.body
+                                    }
                                     Text { anchors.fill: parent; anchors.leftMargin: Style.spacing.controlPaddingX
-                                        anchors.rightMargin: Style.spacing.controlPaddingX
+                                        anchors.rightMargin: Style.spacing.controlPaddingX + Style.font.body * 2
                                         text: modelData; textFormat: Text.PlainText
-                                        color: selected ? Style.selectedStateColor(Color.popups.text, Color.accent) : Color.popups.text
+                                        color: profileButton.selected ? Commons.Color.accent : Commons.Color.popups.text
                                         font.family: Style.font.family; font.pixelSize: Style.font.bodySmall
-                                        font.bold: selected; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                                        font.bold: profileButton.selected; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
                                 }
-                                Text { anchors.centerIn: parent; visible: root.profiles.length === 0
-                                    text: "No saved presets yet"; textFormat: Text.PlainText; color: root.mutedText
-                                    font.family: Style.font.family; font.pixelSize: Style.font.bodySmall }
                             }
                         }
 
-                        Ui.BorderSurface { id: detailsSurface; visible: root.selectedProfileData !== null
+                        Ui.BorderSurface { id: detailsSurface; visible: root.selectedProfileData !== null && !root.confirmDelete
                             width: parent.width; padding: Style.spacing.xl
                             implicitHeight: detailsColumn.implicitHeight + contentTopInset + contentBottomInset
-                            height: visible ? implicitHeight : 0; color: Util.alpha(Color.popups.text, 0.035)
-                            borderSpec: Border.flat(Util.alpha(Color.popups.text, 0.18), Style.normalBorderWidth)
+                            height: visible ? implicitHeight : 0; color: Util.alpha(Commons.Color.popups.text, 0.035)
+                            borderSpec: Border.flat(Util.alpha(Commons.Color.popups.text, 0.18), Style.normalBorderWidth)
                             radius: Style.cornerRadius
                             Column { id: detailsColumn
                                 width: parent.width - detailsSurface.contentLeftInset - detailsSurface.contentRightInset
@@ -361,7 +379,7 @@ Ui.Panel {
                                     Text { id: selectedName
                                         width: parent.width - selectedCount.width - parent.spacing
                                         text: root.selectedProfileData ? root.selectedProfileData.name : ""
-                                        textFormat: Text.PlainText; color: Color.popups.text; elide: Text.ElideRight
+                                        textFormat: Text.PlainText; color: Commons.Color.popups.text; elide: Text.ElideRight
                                         font.family: Style.font.family; font.pixelSize: Style.font.bodySmall
                                         font.weight: Font.Medium
                                         MouseArea { id: selectedNameHover; anchors.fill: parent
@@ -398,17 +416,18 @@ Ui.Panel {
                         }
 
                         Row { width: parent.width; spacing: Style.spacing.controlGap
+                            visible: root.selectedProfileData !== null && !root.confirmDelete && !root.planData
                             Ui.Button { width: parent.width - deleteButton.width - parent.spacing
                                 height: Style.spacing.controlHeight; text: "Restore…"; focusable: true
                                 enabled: root.selectedProfile !== "" && !client.running
-                                bordered: true; foreground: Color.accent
+                                bordered: true; foreground: Commons.Color.accent
                                 onClicked: { root.planData = null
                                     root.runAction(function() { return client.plan(root.selectedProfile) },
                                                    "Preparing preview…") } }
                             Ui.Button { id: deleteButton; width: Style.space(92)
                                 height: Style.spacing.controlHeight; text: "Delete"; focusable: true
                                 enabled: root.selectedProfile !== "" && !client.running
-                                foreground: Color.urgent; bordered: true
+                                foreground: Commons.Color.urgent; bordered: true
                                 onClicked: root.confirmDelete = true }
                         }
 
@@ -416,8 +435,8 @@ Ui.Panel {
                             width: parent.width; padding: Style.spacing.xl
                             implicitHeight: Math.max(deleteQuestion.implicitHeight, deleteCancel.implicitHeight,
                                                      deleteConfirm.implicitHeight) + contentTopInset + contentBottomInset
-                            height: visible ? implicitHeight : 0; color: Util.alpha(Color.urgent, 0.12)
-                            borderSpec: Border.flat(Util.alpha(Color.urgent, 0.62), Style.normalBorderWidth)
+                            height: visible ? implicitHeight : 0; color: Util.alpha(Commons.Color.urgent, 0.12)
+                            borderSpec: Border.flat(Util.alpha(Commons.Color.urgent, 0.62), Style.normalBorderWidth)
                             radius: Style.cornerRadius
                             Row { width: parent.width - deleteSurface.contentLeftInset - deleteSurface.contentRightInset
                                 x: deleteSurface.contentLeftInset; anchors.verticalCenter: parent.verticalCenter
@@ -425,7 +444,7 @@ Ui.Panel {
                                 Text { id: deleteQuestion
                                     width: parent.width - deleteCancel.width - deleteConfirm.width - parent.spacing * 2
                                     text: "Delete “" + root.selectedProfile + "”?"; textFormat: Text.PlainText
-                                    color: Color.popups.text; elide: Text.ElideRight
+                                    color: Commons.Color.popups.text; elide: Text.ElideRight
                                     font.family: Style.font.family; font.pixelSize: Style.font.bodySmall
                                     anchors.verticalCenter: parent.verticalCenter }
                                 Ui.Button { id: deleteCancel; width: Style.space(76)
@@ -433,7 +452,7 @@ Ui.Panel {
                                     enabled: !client.running; bordered: true; onClicked: root.confirmDelete = false }
                                 Ui.Button { id: deleteConfirm; width: Style.space(76)
                                     height: Style.spacing.controlHeight; text: "Delete"; focusable: true
-                                    enabled: !client.running; foreground: Color.urgent; bordered: true
+                                    enabled: !client.running; foreground: Commons.Color.urgent; bordered: true
                                     onClicked: { root.confirmDelete = false
                                         root.runAction(function() { return client.remove(root.selectedProfile) },
                                                        "Deleting preset…") } }
@@ -441,6 +460,7 @@ Ui.Panel {
                         }
 
                         Plugin.RestorePreview { width: parent.width; plan: root.planData; busy: client.running
+                            onCancelled: root.planData = null
                             onRestoreRequested: root.runAction(
                                 function() { return client.restore(root.planData.planId) }, "Restoring…") }
                     }
@@ -450,11 +470,6 @@ Ui.Panel {
                         horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
                         font.family: Style.font.family; font.pixelSize: Style.font.bodySmall
                         maximumLineCount: 2; elide: Text.ElideRight }
-
-                    Text { width: parent.width; visible: root.pluginVersion.length > 0
-                        text: "Version " + root.pluginVersion; textFormat: Text.PlainText
-                        color: root.mutedText; horizontalAlignment: Text.AlignHCenter
-                        font.family: Style.font.family; font.pixelSize: Style.font.caption }
                 }
             }
         }

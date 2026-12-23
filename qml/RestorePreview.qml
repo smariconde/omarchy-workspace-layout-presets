@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui as Ui
 
 Item {
@@ -7,7 +8,7 @@ Item {
     property var plan: null
     property bool busy: false
     property double nowMillis: Date.now()
-    readonly property color secondaryText: Util.alpha(Color.popups.text, 0.72)
+    readonly property color secondaryText: Util.alpha(Commons.Color.popups.text, 0.72)
     readonly property bool expired: {
         if (!plan || typeof plan.expiresAt !== "string") return true
         const expiresAt = Date.parse(plan.expiresAt)
@@ -16,6 +17,7 @@ Item {
     readonly property string effectiveWarningText: !plan ? ""
         : expired ? "Preview expired. Open it again." : warningText()
     signal restoreRequested()
+    signal cancelled()
     visible: plan !== null
     implicitHeight: visible ? previewSurface.implicitHeight : 0
     height: implicitHeight
@@ -48,8 +50,8 @@ Item {
         padding: Style.spacing.xl
         implicitHeight: previewColumn.implicitHeight + contentTopInset + contentBottomInset
         height: implicitHeight
-        color: Util.alpha(Color.accent, 0.06)
-        borderSpec: Border.flat(Util.alpha(Color.accent, 0.5), Style.normalBorderWidth)
+        color: Util.alpha(Commons.Color.accent, 0.06)
+        borderSpec: Border.flat(Util.alpha(Commons.Color.accent, 0.5), Style.normalBorderWidth)
         radius: Style.cornerRadius
 
         Column {
@@ -64,7 +66,7 @@ Item {
                 width: parent.width
                 text: root.plan ? ("Restore “" + root.plan.profileName + "”?") : ""
                 textFormat: Text.PlainText
-                color: Color.popups.text
+                color: Commons.Color.popups.text
                 font.family: Style.font.family
                 font.pixelSize: Style.font.title
                 font.weight: Font.Medium
@@ -90,7 +92,7 @@ Item {
                 visible: text.length > 0
                 text: root.effectiveWarningText
                 textFormat: Text.PlainText
-                color: root.expired ? Color.urgent : Color.accent
+                color: root.expired ? Commons.Color.urgent : Commons.Color.accent
                 wrapMode: Text.WordWrap
                 font.family: Style.font.family
                 font.pixelSize: Style.font.bodySmall
@@ -101,12 +103,21 @@ Item {
                 width: parent.width
                 height: Style.spacing.controlHeight
                 Ui.Button {
+                    anchors.left: parent.left
+                    width: Style.space(100)
+                    height: Style.spacing.controlHeight
+                    text: "Cancel"
+                    focusable: true
+                    enabled: !root.busy
+                    onClicked: root.cancelled()
+                }
+                Ui.Button {
                     anchors.right: parent.right
                     width: Style.space(112)
                     height: Style.spacing.controlHeight
                     text: "Restore"
                     focusable: true
-                    foreground: Color.accent
+                    foreground: Commons.Color.accent
                     bordered: true
                     enabled: root.plan !== null && !root.expired && !root.busy
                     onClicked: root.restoreRequested()
